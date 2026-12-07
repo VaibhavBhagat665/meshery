@@ -112,6 +112,8 @@ func (m *MachineCtx) RefreshK8sContext(newCtx models.K8sContext, eventBuilder *e
 	// iteration), so a refresh racing a setup cannot hand the goroutine a
 	// half-replaced context.
 	m.setupLock.Lock()
+	// Release the claim on cluster keys the refreshed context no longer reaches.
+	m.OperatorTracker.ReleaseOperatorClaimOnRefresh(m.K8sContext, newCtx)
 	m.K8sContext = newCtx
 	m.clientset = handler
 	m.setupLock.Unlock()
